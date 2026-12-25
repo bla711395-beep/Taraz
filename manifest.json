@@ -1,0 +1,10 @@
+{
+  "name": "تراز | دفترچه جامع تغذیه",
+  "short_name": "تراز",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f6f6",
+  "theme_color": "#172b3a"
+}

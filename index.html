@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172b3a"><meta name="description" content="دفترچه آفلاین تغذیه، محاسبه دستور پخت و پیگیری روند">
+<title>تراز | دفترچه جامع تغذیه</title><link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#f3f6f6;--card:#fff;--ink:#172b3a;--muted:#71808a;--line:#e1e8e8;--a:#246b68;--soft:#e7f1ef;--red:#a34242;--gold:#806126}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Tahoma,Arial,sans-serif}
+header{background:var(--ink);color:#fff;padding:22px 18px 18px;border-radius:0 0 22px 22px}
+header .muted{color:#cbd8dc}.wrap{max-width:900px;margin:auto;padding:13px}
+h1{font-size:23px;margin:0}h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:13px 0 7px}
+.muted{color:var(--muted);font-size:12px;line-height:1.75}.tabs{display:flex;gap:7px;overflow:auto;margin:13px 0;scrollbar-width:thin}
+.tab{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:24px;padding:10px 13px;white-space:nowrap;cursor:pointer}
+.tab.active,button.primary{background:var(--a);color:white;border-color:var(--a)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.metric{background:#f7f9f9;border-radius:12px;padding:12px;min-width:0}.metric b{font-size:20px;display:block;margin-top:5px;overflow-wrap:anywhere}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font:inherit;min-width:0}
+button{border:0;border-radius:10px;padding:10px 13px;background:var(--a);color:white;font:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:var(--soft);color:var(--a)}.danger{background:#f8eaea;color:var(--red)}.plain{background:#f2f4f5;color:var(--ink)}.full{width:100%;margin-top:10px}.small{padding:7px 10px;font-size:12px}
+.bar{height:7px;background:#e6eded;border-radius:9px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:var(--a);width:0}
+.food{padding:10px 0;border-bottom:1px solid var(--line)}.food:last-child{border:0}.hidden{display:none!important}
+.notice{font-size:12px;line-height:1.9;background:#fff8e9;border:1px solid #f1e2bd;padding:11px;border-radius:12px;color:#755a24}
+.pill{font-size:11px;background:var(--soft);color:var(--a);padding:4px 8px;border-radius:20px;white-space:nowrap}
+.inline{display:flex;gap:8px;align-items:end}.inline>div{flex:1;min-width:0}
+.nutri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}.nutri div{background:#f7f9f9;border-radius:9px;padding:8px;font-size:11px}.nutri b{display:block;font-size:13px;margin-top:3px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--muted);font-weight:normal}
+.tag{display:inline-block;background:#f1f4f4;border-radius:7px;padding:3px 7px;font-size:11px;margin:2px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.nutri{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style></head>
+<body>
+<header><div class="row"><div><h1>تراز</h1><div class="muted">دفترچه جامع تغذیه و پیگیری پیشرفت</div></div><span class="pill">نسخه نهایی · آفلاین</span></div></header>
+<div class="wrap">
+<nav class="tabs">
+<button class="tab active" data-tab="today">امروز</button>
+<button class="tab" data-tab="recipe">غذای ترکیبی</button>
+<button class="tab" data-tab="add">ثبت غذا</button>
+<button class="tab" data-tab="foods">بانک غذا</button>
+<button class="tab" data-tab="weight">وزن و اندازه‌ها</button>
+<button class="tab" data-tab="reports">گزارش‌ها</button>
+<button class="tab" data-tab="goals">اهداف</button>
+<button class="tab" data-tab="backup">پشتیبان</button>
+</nav>
+
+<section id="today">
+<div class="card">
+<div class="row"><div><h2>خلاصه امروز</h2><div class="muted" id="todayDate"></div></div><button class="secondary small" id="clearDay">پاک‌کردن ثبت‌های امروز</button></div>
+<div class="grid" style="margin-top:12px">
+<div class="metric">انرژی<b id="sumK">۰</b><div class="muted">هدف <span id="goalKText">—</span> kcal</div><div class="bar"><i id="barK"></i></div></div>
+<div class="metric">پروتئین<b id="sumP">۰ g</b><div class="muted">هدف <span id="goalPText">—</span> g</div><div class="bar"><i id="barP"></i></div></div>
+<div class="metric">کربوهیدرات<b id="sumC">۰ g</b><div class="muted">هدف <span id="goalCText">—</span> g</div><div class="bar"><i id="barC"></i></div></div>
+<div class="metric">چربی<b id="sumF">۰ g</b><div class="muted">هدف <span id="goalFText">—</span> g</div><div class="bar"><i id="barF"></i></div></div>
+</div>
+<div class="nutri" id="microToday"></div>
+</div>
+<div class="card"><div class="row"><h2>وعده‌های امروز</h2><button class="small" onclick="showTab('add')">+ ثبت غذا</button></div><div id="todayEntries" class="muted">هنوز چیزی ثبت نشده.</div></div>
+<div class="notice">دقت محاسبه به وزن‌کشی مواد، اطلاعات منبع غذایی و ثبت روغن، سس، پنیر و افزودنی‌ها بستگی دارد. برای غذای ترکیبی از سازنده دستور استفاده کن؛ وزن نهایی پخته را وارد کن تا سهم بر اساس گرم محاسبه شود.</div>
+</section>
+
+<section id="recipe" class="hidden">
+<div class="card">
+<h2>سازنده غذای ترکیبی / دستور پخت</h2>
+<label>نام دستور</label><input id="recipeName" placeholder="مثلاً اوتمیل سیب و دارچین، پیتزا گوشت، پاستا">
+<div class="inline"><div><label>ماده اولیه</label><select id="ingredientSelect"></select></div><div style="max-width:130px"><label>مقدار مصرف (گرم)</label><input id="ingredientAmount" type="number" min="0" step=".1" value="100"></div><button id="addIngredient">افزودن</button></div>
+<div id="draftIngredients" class="muted" style="margin-top:10px">هنوز ماده‌ای اضافه نشده است.</div>
+<hr>
+<div class="grid"><div><label>تعداد سهم دلخواه</label><input id="recipeServings" type="number" min="1" step="1" value="1"></div><div><label>وزن نهایی کل غذا پس از پخت (گرم)</label><input id="recipeCookedWeight" type="number" min="0" step=".1" placeholder="مثلاً ۸۵۰"></div></div>
+<div class="notice" id="recipeCalculation" style="margin-top:12px">مواد را اضافه کن تا محاسبه شود. وزن نهایی برای غذاهایی مثل پاستا و پیتزا کمک می‌کند سهم واقعی را بر اساس گرم ثبت کنی.</div>
+<button class="full" id="saveRecipe">ذخیره دستور</button>
+<div class="muted">مواد را با وضعیت درست وارد کن: جو دوسر خشک، برنج خام یا پخته، مرغ خام یا پخته. روغن و مواد رویه را جداگانه اضافه کن. برای محاسبه دستور، همه مواد باید با واحد یکسانِ گرم ثبت شوند.</div>
+</div>
+<div class="card"><div class="row"><h2>دستورهای ذخیره‌شده</h2><span class="pill" id="recipeCount">۰ دستور</span></div><div id="savedRecipes" class="muted"></div></div>
+</section>
+
+<section id="add" class="hidden">
+<div class="card"><h2>ثبت ماده غذایی</h2>
+<label>انتخاب از بانک</label><select id="foodPicker"></select>
+<label>نام ماده غذایی</label><input id="foodName" placeholder="مثلاً ماست محلی">
+<div class="grid"><div><label>مقدار مصرف (گرم)</label><input id="foodGrams" type="number" min="0" step=".1" value="100"></div><div><label>وعده</label><select id="meal"><option>صبحانه</option><option>ناهار</option><option>شام</option><option>میان‌وعده</option><option>قبل تمرین</option><option>بعد تمرین</option></select></div></div>
+<label>اطلاعات در هر ۱۰۰ گرم (از برچسب یا منبع معتبر)</label>
+<div class="grid" id="nutrientInputs"></div>
+<button class="full" id="logFood">ثبت در دفترچه امروز</button><button class="full secondary" id="saveFoodToBank">ذخیره / به‌روزرسانی در بانک غذا</button>
+</div>
+<div class="notice">صفر در بخش ریزمغذی‌ها می‌تواند به معنی «اطلاعات ثبت نشده» باشد، نه اینکه واقعاً هیچ مقداری وجود ندارد. اگر محصول بسته‌بندی است، برچسب همان برند را وارد کن.</div>
+</section>
+
+<section id="foods" class="hidden">
+<div class="card"><div class="row"><h2>بانک مواد غذایی</h2><span class="pill" id="foodCount"></span></div>
+<label>جست‌وجو در بانک</label><input id="foodSearch" placeholder="نام ماده را بنویس…">
+<div id="foodBankList"></div>
+</div>
+</section>
+
+<section id="weight" class="hidden">
+<div class="card"><h2>ثبت وزن و اندازه‌های بدن</h2>
+<div class="grid"><div><label>تاریخ</label><input id="measureDate" type="date"></div><div><label>وزن (کیلوگرم)</label><input id="bodyWeight" type="number" min="0" step=".1"></div><div><label>دور کمر (cm)</label><input id="waist" type="number" min="0" step=".1"></div><div><label>دور باسن (cm)</label><input id="hip" type="number" min="0" step=".1"></div><div><label>دور ران (cm)</label><input id="thigh" type="number" min="0" step=".1"></div><div><label>دور بازو (cm)</label><input id="arm" type="number" min="0" step=".1"></div></div>
+<label>یادداشت (اختیاری)</label><input id="measureNote" placeholder="مثلاً صبح ناشتا، بعد از دستشویی">
+<button class="full" id="saveMeasure">ثبت اندازه‌ها</button>
+<hr><h3>تاریخچه اندازه‌گیری</h3><div id="measureHistory" class="muted"></div>
+</div>
+</section>
+
+<section id="reports" class="hidden">
+<div class="card"><div class="row"><h2>گزارش‌ها</h2><select id="reportRange" style="max-width:140px"><option value="7">۷ روز اخیر</option><option value="14">۱۴ روز اخیر</option><option value="30">۳۰ روز اخیر</option></select></div>
+<div class="grid" style="margin-top:12px"><div class="metric">میانگین کالری<b id="avgK">—</b></div><div class="metric">میانگین پروتئین<b id="avgP">—</b></div><div class="metric">روزهای ثبت‌شده<b id="loggedDays">—</b></div><div class="metric">روزهای رسیدن به پروتئین<b id="proteinDays">—</b></div></div>
+<div id="reportRows" style="margin-top:12px"></div>
+</div>
+<div class="card"><h2>راهنمای تفسیر</h2><div class="muted">به‌جای قضاوت بر اساس یک روز، روند میانگین چند هفته را بررسی کن. وزن روزانه ممکن است به‌دلیل آب بدن، نمک، چرخه قاعدگی و زمان غذا تغییر کند. اندازه‌گیری‌ها را در شرایط مشابه انجام بده.</div></div>
+</section>
+
+<section id="goals" class="hidden">
+<div class="card"><h2>اهداف روزانه</h2><div class="grid"><div><label>کالری (kcal)</label><input id="goalK" type="number" min="0"></div><div><label>پروتئین (g)</label><input id="goalP" type="number" min="0"></div><div><label>کربوهیدرات (g)</label><input id="goalC" type="number" min="0"></div><div><label>چربی (g)</label><input id="goalF" type="number" min="0"></div><div><label>فیبر (g)</label><input id="goalFiber" type="number" min="0"></div><div><label>آب (ml) — اختیاری</label><input id="goalWater" type="number" min="0"></div></div>
+<button class="full" id="saveGoals">ذخیره اهداف</button><p class="muted">اهداف اولیه را خودت یا همراه متخصص تغذیه تعیین کن. این برنامه به‌تنهایی نسخه پزشکی یا رژیم درمانی نیست.</p>
+</div>
+<div class="card"><h2>ثبت آب روزانه</h2><div class="row"><b id="waterTotal">۰ ml</b><span class="muted">هدف <span id="waterGoalText">—</span> ml</span></div><div class="bar"><i id="waterBar"></i></div><div class="inline" style="margin-top:10px"><div><label>مقدار آب (ml)</label><input id="waterAmount" type="number" min="1" step="50" value="250"></div><button id="addWater">ثبت آب</button><button class="secondary" id="resetWater">پاک‌کردن</button></div></div>
+</section>
+
+<section id="backup" class="hidden">
+<div class="card"><h2>پشتیبان‌گیری و انتقال اطلاعات</h2><p class="muted">اطلاعات روی همین دستگاه و مرورگر ذخیره می‌شود. برای جلوگیری از دست رفتن اطلاعات، هر چند وقت یک‌بار خروجی بگیر.</p>
+<button class="full" id="exportBackup">دانلود پشتیبان کامل (JSON)</button><label>بازیابی از فایل پشتیبان JSON</label><input type="file" id="importBackup" accept=".json,application/json"><button class="full secondary" id="exportCSV">خروجی ثبت‌های غذایی (CSV)</button>
+<hr><h3>مدیریت اطلاعات</h3><button class="danger full" id="resetAll">حذف تمام اطلاعات برنامه</button>
+</div>
+<div class="notice">نسخه فعلی بدون حساب کاربری و بدون سرور کار می‌کند. «نامحدود» یعنی برای ثبت دستی و محاسبات محلی محدودیت اشتراک یا سقف ثبت وجود ندارد؛ فضای ذخیره‌سازی به ظرفیت مرورگر و دستگاه وابسته است.</div>
+</section>
+<footer>تراز · ابزار ثبت و محاسبه است، نه جایگزین ارزیابی پزشکی یا پایگاه داده آزمایشگاهی.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const NUTRI=[
+ ['k','کالری','kcal'],['p','پروتئین','g'],['c','کربوهیدرات','g'],['f','چربی کل','g'],
+ ['fiber','فیبر','g'],['sugar','قند کل','g'],['addedSugar','قند افزوده','g'],['sat','چربی اشباع','g'],
+ ['trans','چربی ترانس','g'],['chol','کلسترول','mg'],['sodium','سدیم','mg'],['potassium','پتاسیم','mg'],
+ ['calcium','کلسیم','mg'],['iron','آهن','mg'],['magnesium','منیزیم','mg'],['phosphorus','فسفر','mg'],
+ ['zinc','روی','mg'],['vitA','ویتامین A','µg'],['vitC','ویتامین C','mg'],['vitD','ویتامین D','µg'],
+ ['vitE','ویتامین E','mg'],['vitK','ویتامین K','µg'],['b12','ویتامین B12','µg'],['folate','فولات','µg']
+];
+const KEYS=NUTRI.map(x=>x[0]), LABELS=Object.fromEntries(NUTRI.map(x=>[x[0],x[1]])), UNITS=Object.fromEntries(NUTRI.map(x=>[x[0],x[2]]));
+const seedRows=[
+['جو دوسر خشک',389,16.9,66.3,6.9,10.6,0.9,0,1.2,0,0,2,429,54,4.7,523,3.97,0,0,0,0,0,0,0],
+['شیر گاو پرچرب',61,3.2,4.8,3.3,0,4.8,0,1.9,0,10,43,150,113,.03,84,.4,46,0,1.3,.07,.3,.45,.5],
+['شیر گاو کم‌چرب',46,3.4,4.9,1.5,0,5,0,1,0,5,44,150,125,.02,95,.4,50,0,1.1,.03,.2,.5,5],
+['ماست ساده معمولی',61,3.5,4.7,3.3,0,4.7,0,2.1,0,13,46,155,121,.05,95,.6,27,0,.1,.06,.2,.5,7],
+['ماست ساده پرچرب',97,3.5,4.7,7,0,4.7,0,4.6,0,15,46,155,121,.05,95,.6,27,0,.1,.06,.2,.5,7],
+['سیب با پوست',52,.3,13.8,.2,2.4,10.4,0,0,0,0,1,107,6,.12,11,.04,3,4.6,0,.18,2.2,0,3],
+['دارچین',247,4,81,1.2,53,2.2,0,.3,0,0,10,431,1002,8.3,64,1.8,15,3.8,0,2.3,31.2,0,6],
+['موز',89,1.1,22.8,.3,2.6,12.2,0,.1,0,0,1,358,5,.27,22,.15,3,8.7,0,.1,.5,0,20],
+['بادام',579,21.2,21.6,49.9,12.5,4.4,0,3.8,0,0,1,733,269,3.7,481,3.1,0,0,0,25.6,0,0,44],
+['عسل',304,.3,82.4,0,.2,82.1,82.1,0,0,0,4,52,6,.42,4,.22,0,.5,0,0,0,0,2],
+['تخم مرغ کامل',143,12.6,.7,9.5,0,.4,0,3.1,0,372,142,138,56,1.8,198,1.3,160,0,2,1.1,.3,1.1,47],
+['سینه مرغ پخته',165,31,0,3.6,0,0,0,1,0,85,74,256,15,1,228,1,5,0,0,0.3,0,0.3,4],
+['برنج سفید پخته',130,2.7,28.2,.3,.4,.1,0,.1,0,0,1,35,10,.2,43,.5,0,0,0,0,0,0,58],
+['گوشت چرخ‌کرده پخته متوسط',250,26,0,15,0,0,0,6,0,85,75,330,18,2.5,210,6,0,0,0,0,0,2.5,9],
+['پنیر موزارلا',280,28,3.1,17,0,1,0,11,0,54,620,95,505,.4,354,2.9,174,0,.2,.2,2.5,2.3,9],
+['آرد سفید',364,10,76,1,2.7,.3,0,.2,0,0,2,107,15,1.2,108,.7,0,0,0,.1,.3,0,26],
+['رب گوجه‌فرنگی',82,4.3,18.9,.5,4.1,12.2,0,.1,0,0,59,1010,36,1.4,83,0,0,21,0,0,0,0,13],
+['روغن زیتون',884,0,0,100,0,0,0,14,0,0,2,1,0,0,0,0,0,0,0,14.4,60.2,0,0],
+['پاستا پخته',158,5.8,30.9,.9,1.8,.6,0,.2,0,0,1,44,18,.5,58,.5,0,0,0,.1,.1,0,73],
+['نان لواش',275,9.1,56,1.2,2.2,1.5,0,.3,0,0,450,120,2.5,1.8,100,1.1,0,0,0,0,0,0,25],
+['پیاز خام',40,1.1,9.3,.1,1.7,4.2,0,0,0,0,4,146,23,.21,29,.17,0,7.4,0,.02,.4,0,19],
+['گوجه‌فرنگی خام',18,.9,3.9,.2,1.2,2.6,0,0,0,0,5,237,10,.27,24,.17,42,13.7,0,.54,7.9,0,15],
+['فلفل دلمه‌ای قرمز',31,1,6,.3,2.1,4.2,0,0,0,0,4,211,10,.34,26,.25,157,127.7,0,1.6,4.9,0,46],
+['سیب‌زمینی آبپز',87,1.9,20.1,.1,1.8,.9,0,0,0,0,6,379,5,.31,44,.3,0,9.6,0,.01,2.0,0,10],
+['لوبیا قرمز پخته',127,8.7,22.8,.5,6.4,.3,0,.1,0,0,2,405,28,2.9,142,1,0,1.2,0,.03,8.4,0,130]
+];
+let foods=load('tzf_foods',null);
+if(!Array.isArray(foods)||!foods.length)foods=seedRows.map((r,i)=>{let o={id:'seed'+i,name:r[0]};KEYS.forEach((k,j)=>o[k]=Number(r[j+1])||0);return o});
+let logs=load('tzf_logs',{}), recipes=load('tzf_recipes',[]), measures=load('tzf_measures',[]), water=load('tzf_water',{}), goals=load('tzf_goals',{k:2000,p:120,c:220,f:65,fiber:25,water:2000});
+function load(k,d){try{let x=localStorage.getItem(k);return x?JSON.parse(x):d}catch(e){return d}}
+function persist(){localStorage.setItem('tzf_foods',JSON.stringify(foods));localStorage.setItem('tzf_logs',JSON.stringify(logs));localStorage.setItem('tzf_recipes',JSON.stringify(recipes));localStorage.setItem('tzf_measures',JSON.stringify(measures));localStorage.setItem('tzf_water',JSON.stringify(water));localStorage.setItem('tzf_goals',JSON.stringify(goals))}
+function today(){let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function val(id){return Math.max(0,Number($(id).value)||0)}
+function fa(x){return new Intl.NumberFormat('fa-IR',{maximumFractionDigits:1}).format(Number(x)||0)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('hidden',s.id!==id));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='today')renderToday();if(id==='recipe')renderRecipeBank();if(id==='foods')renderFoodBank();if(id==='weight')renderMeasures();if(id==='reports')renderReports();if(id==='goals')renderGoals()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function sum(arr){let o=Object.fromEntries(KEYS.map(k=>[k,0]));(arr||[]).forEach(x=>KEYS.forEach(k=>o[k]+=Number(x[k])||0));return o}
+function scale(food,g){let x={name:food.name,grams:g};KEYS.forEach(k=>x[k]=(Number(food[k])||0)*g/100);return x}
+function pct(a,b){return b>0?Math.min(100,a/b*100):0}
+function renderToday(){
+ let arr=logs[today()]||[],t=sum(arr);$('todayDate').textContent=new Date().toLocaleDateString('fa-IR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ $('sumK').textContent=fa(t.k);$('sumP').textContent=fa(t.p)+' g';$('sumC').textContent=fa(t.c)+' g';$('sumF').textContent=fa(t.f)+' g';
+ [['K','k'],['P','p'],['C','c'],['F','f']].forEach(([a,k])=>{$('goal'+a+'Text').textContent=fa(goals[k]);$('bar'+a).style.width=pct(t[k],goals[k])+'%'});
+ $('microToday').innerHTML=['fiber','sugar','addedSugar','sat','trans','chol','sodium','potassium','calcium','iron','magnesium','phosphorus','zinc','vitA','vitC','vitD','vitE','vitK','b12','folate'].map(k=>`<div>${LABELS[k]}<b>${fa(t[k])} ${UNITS[k]}</b></div>`).join('');
+ $('todayEntries').innerHTML=arr.length?arr.map((x,i)=>`<div class="food"><div class="row"><div><b>${esc(x.name)}</b><div class="muted">${esc(x.meal||'')} · ${fa(x.grams)} گرم · ${fa(x.k)} kcal</div><div class="muted">پروتئین ${fa(x.p)}g · کربوهیدرات ${fa(x.c)}g · چربی ${fa(x.f)}g</div></div><button class="danger small" onclick="removeEntry(${i})">حذف</button></div></div>`).join(''):'هنوز چیزی ثبت نشده.';
+}
+function removeEntry(i){logs[today()].splice(i,1);persist();renderToday()}
+const nutrientContainer=$('nutrientInputs');
+nutrientContainer.innerHTML=NUTRI.map(([k,l,u])=>`<div><label>${l} (${u})</label><input id="n_${k}" type="number" min="0" step="any" value="0"></div>`).join('');
+function foodDataFromForm(){let o={name:$('foodName').value.trim()};KEYS.forEach(k=>o[k]=val('n_'+k));return o}
+function fillFoodSelects(){
+ let options=foods.slice().sort((a,b)=>a.name.localeCompare(b.name,'fa')).map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
+ $('foodPicker').innerHTML='<option value="">انتخاب ماده از بانک…</option>'+options;
+ $('ingredientSelect').innerHTML=options;
+}
+$('foodPicker').onchange=()=>{let f=foods.find(x=>x.id===$('foodPicker').value);if(!f)return;$('foodName').value=f.name;KEYS.forEach(k=>$('n_'+k).value=f[k]??0)};
+$('saveFoodToBank').onclick=()=>{let f=foodDataFromForm();if(!f.name)return alert('نام ماده غذایی را وارد کن.');let old=foods.find(x=>x.name.trim().toLowerCase()===f.name.toLowerCase());if(old)Object.assign(old,f);else foods.push({...f,id:'user'+Date.now()});persist();fillFoodSelects();renderFoodBank();alert('ماده غذایی در بانک ذخیره شد.')};
+$('logFood').onclick=()=>{let f=foodDataFromForm(),g=val('foodGrams');if(!f.name||!g)return alert('نام و مقدار را وارد کن.');let x=scale(f,g);x.meal=$('meal').value;(logs[today()]??=[]).push(x);persist();renderToday();showTab('today')};
+let draft=[];
+$('addIngredient').onclick=()=>{let f=foods.find(x=>x.id===$('ingredientSelect').value),g=val('ingredientAmount');if(!f||!g)return alert('ماده و مقدار را انتخاب کن.');draft.push({...scale(f,g),foodId:f.id});renderDraft()};
+function draftSum(){return sum(draft)}
+function renderDraft(){
+ let t=draftSum();$('draftIngredients').innerHTML=draft.length?draft.map((x,i)=>`<div class="food"><div class="row"><div><b>${esc(x.name)}</b><div class="muted">${fa(x.grams)} گرم · ${fa(x.k)} kcal</div></div><button class="danger small" onclick="draft.splice(${i},1);renderDraft()">حذف</button></div></div>`).join(''):'هنوز ماده‌ای اضافه نشده.';
+ let servings=Math.max(1,val('recipeServings')),weight=val('recipeCookedWeight');
+ let portion=weight>0?weight/servings:0;
+ $('recipeCalculation').innerHTML=draft.length?`<b>کل دستور:</b> ${fa(t.k)} kcal · پروتئین ${fa(t.p)}g · کربوهیدرات ${fa(t.c)}g · چربی ${fa(t.f)}g<br><b>هر سهم (${fa(1/servings*100)}٪ دستور):</b> ${fa(t.k/servings)} kcal · پروتئین ${fa(t.p/servings)}g · کربوهیدرات ${fa(t.c/servings)}g · چربی ${fa(t.f/servings)}g${weight>0?`<br><b>در هر ۱۰۰ گرم غذای نهایی:</b> ${fa(t.k/weight*100)} kcal · پروتئین ${fa(t.p/weight*100)}g · کربوهیدرات ${fa(t.c/weight*100)}g · چربی ${fa(t.f/weight*100)}g<br><b>وزن هر سهم مساوی:</b> ${fa(portion)} گرم`:''}`:'مواد را اضافه کن تا ارزش غذایی کل دستور و هر سهم نمایش داده شود.';
+}
+$('recipeServings').oninput=renderDraft;$('recipeCookedWeight').oninput=renderDraft;
+$('saveRecipe').onclick=()=>{let name=$('recipeName').value.trim(),serv=val('recipeServings'),weight=val('recipeCookedWeight');if(!name||!draft.length||!serv)return alert('نام دستور، حداقل یک ماده و تعداد سهم را وارد کن.');let rec={id:'r'+Date.now(),name,servings:serv,cookedWeight:weight,ingredients:draft.map(x=>({...x})),totals:draftSum()};recipes.push(rec);draft=[];$('recipeName').value='';$('recipeCookedWeight').value='';$('recipeServings').value='1';persist();renderDraft();renderRecipeBank();alert('دستور ذخیره شد.')};
+function renderRecipeBank(){
+ $('recipeCount').textContent=fa(recipes.length)+' دستور';
+ $('savedRecipes').innerHTML=recipes.length?recipes.map(r=>`<div class="food"><b>${esc(r.name)}</b><div class="muted">${r.ingredients.map(x=>esc(x.name)+' '+fa(x.grams)+'g').join(' · ')}</div><div class="muted">کل: ${fa(r.totals.k)} kcal · هر سهم (${fa(r.servings)} سهم): ${fa(r.totals.k/r.servings)} kcal · پروتئین هر سهم ${fa(r.totals.p/r.servings)}g${r.cookedWeight?` · وزن نهایی ${fa(r.cookedWeight)}g`:''}</div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="small" onclick="logRecipe('${r.id}','serving')">ثبت یک سهم</button><button class="secondary small" onclick="logRecipe('${r.id}','100g')">ثبت ۱۰۰ گرم</button><button class="danger small" onclick="deleteRecipe('${r.id}')">حذف دستور</button></div></div>`).join(''):'هنوز دستوری ذخیره نشده است.';
+}
+function logRecipe(id,mode){let r=recipes.find(x=>x.id===id);if(!r)return;let x={name:r.name,meal:'غذای ترکیبی',grams:0};let factor=1/r.servings;if(mode==='100g'){if(!r.cookedWeight)return alert('برای ثبت ۱۰۰ گرم، هنگام ساخت دستور وزن نهایی غذا را وارد کن.');factor=100/r.cookedWeight;x.grams=100}else{x.grams=r.cookedWeight?r.cookedWeight/r.servings:0}KEYS.forEach(k=>x[k]=r.totals[k]*factor);(logs[today()]??=[]).push(x);persist();renderToday();showTab('today')}
+function deleteRecipe(id){if(!confirm('این دستور حذف شود؟'))return;recipes=recipes.filter(x=>x.id!==id);persist();renderRecipeBank()}
+function renderFoodBank(){let q=($('foodSearch').value||'').trim().toLowerCase(),arr=foods.filter(x=>x.name.toLowerCase().includes(q));$('foodCount').textContent=fa(foods.length)+' ماده';$('foodBankList').innerHTML=arr.length?arr.map(f=>`<div class="food"><div class="row"><div><b>${esc(f.name)}</b><div class="muted">در ۱۰۰ گرم: ${fa(f.k)} kcal · P ${fa(f.p)}g · C ${fa(f.c)}g · F ${fa(f.f)}g · فیبر ${fa(f.fiber)}g</div></div><button class="secondary small" onclick="editFood('${f.id}')">ویرایش</button></div></div>`).join(''):'ماده‌ای پیدا نشد.'}
+$('foodSearch').oninput=renderFoodBank;
+function editFood(id){let f=foods.find(x=>x.id===id);if(!f)return;$('foodName').value=f.name;KEYS.forEach(k=>$('n_'+k).value=f[k]??0);showTab('add')}
+$('saveMeasure').onclick=()=>{let d=$('measureDate').value||today(),w=val('bodyWeight');if(!w)return alert('وزن را وارد کن.');measures.push({date:d,weight:w,waist:val('waist')||null,hip:val('hip')||null,thigh:val('thigh')||null,arm:val('arm')||null,note:$('measureNote').value.trim()});measures.sort((a,b)=>a.date.localeCompare(b.date));persist();renderMeasures();alert('اندازه‌ها ذخیره شد.')};
+function renderMeasures(){$('measureDate').value=today();$('measureHistory').innerHTML=measures.length?measures.slice().reverse().map((m,i)=>`<div class="food"><div class="row"><div><b>${esc(m.date)} · ${fa(m.weight)} kg</b><div class="muted">${m.waist?'کمر '+fa(m.waist)+'cm · ':''}${m.hip?'باسن '+fa(m.hip)+'cm · ':''}${m.thigh?'ران '+fa(m.thigh)+'cm · ':''}${m.arm?'بازو '+fa(m.arm)+'cm':''}<br>${esc(m.note||'')}</div></div><button class="danger small" onclick="deleteMeasure('${m.date}',${measures.length-1-i})">حذف</button></div></div>`).join(''):'هنوز اندازه‌ای ثبت نشده.'}
+function deleteMeasure(date,idx){measures.splice(idx,1);persist();renderMeasures()}
+$('reportRange').onchange=renderReports;
+function renderReports(){let days=Number($('reportRange').value)||7,arr=[];for(let i=days-1;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');if(logs[key]?.length)arr.push({date:key,...sum(logs[key])})}
+let count=arr.length,avg=k=>count?arr.reduce((s,x)=>s+x[k],0)/count:0;$('avgK').textContent=count?fa(avg('k'))+' kcal':'—';$('avgP').textContent=count?fa(avg('p'))+' g':'—';$('loggedDays').textContent=fa(count);$('proteinDays').textContent=fa(arr.filter(x=>goals.p>0&&x.p>=goals.p).length);
+$('reportRows').innerHTML=arr.length?'<table><thead><tr><th>تاریخ</th><th>کالری</th><th>پروتئین</th><th>کربوهیدرات</th><th>چربی</th></tr></thead><tbody>'+arr.slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${fa(x.k)}</td><td>${fa(x.p)}g</td><td>${fa(x.c)}g</td><td>${fa(x.f)}g</td></tr>`).join('')+'</tbody></table>':'<div class="muted">در بازه انتخابی ثبت غذایی وجود ندارد.</div>'}
+function renderGoals(){['K','P','C','F','Fiber','Water'].forEach(s=>{$('goal'+s).value=goals[s.toLowerCase()]??0});renderWater()}
+$('saveGoals').onclick=()=>{goals={k:val('goalK'),p:val('goalP'),c:val('goalC'),f:val('goalF'),fiber:val('goalFiber'),water:val('goalWater')};persist();renderToday();renderWater();alert('اهداف ذخیره شد.')};
+function renderWater(){let x=water[today()]||0;$('waterTotal').textContent=fa(x)+' ml';$('waterGoalText').textContent=fa(goals.water||0);$('waterBar').style.width=pct(x,goals.water)+'%'}
+$('addWater').onclick=()=>{water[today()]=(water[today()]||0)+val('waterAmount');persist();renderWater()};
+$('resetWater').onclick=()=>{water[today()]=0;persist();renderWater()};
+function download(data,name,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('exportBackup').onclick=()=>download(JSON.stringify({version:3,foods,logs,recipes,measures,water,goals},null,2),'taraz-backup.json','application/json');
+$('importBackup').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!d||!Array.isArray(d.foods)||!d.logs)throw Error();if(!confirm('اطلاعات فعلی با اطلاعات فایل جایگزین شود؟'))return;foods=d.foods;logs=d.logs;recipes=d.recipes||[];measures=d.measures||[];water=d.water||{};goals=d.goals||goals;persist();fillFoodSelects();renderToday();alert('بازیابی انجام شد.')}catch(err){alert('فایل پشتیبان معتبر نیست.')}e.target.value=''};
+$('exportCSV').onclick=()=>{let rows=[['date','meal','food','grams',...KEYS],...Object.entries(logs).flatMap(([date,items])=>items.map(x=>[date,x.meal,x.name,x.grams,...KEYS.map(k=>x[k]||0)]))];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');download(csv,'taraz-food-log.csv','text/csv')};
+$('clearDay').onclick=()=>{if(confirm('تمام ثبت‌های غذایی امروز حذف شود؟')){delete logs[today()];persist();renderToday()}};
+$('resetAll').onclick=()=>{if(confirm('همه اطلاعات تراز، شامل غذاها، دستورها، وزن‌ها و تاریخچه برای همیشه از این مرورگر حذف شود؟')){['tzf_foods','tzf_logs','tzf_recipes','tzf_measures','tzf_water','tzf_goals'].forEach(k=>localStorage.removeItem(k));location.reload()}};
+function init(){fillFoodSelects();$('goalK').value=goals.k;$('goalP').value=goals.p;$('goalC').value=goals.c;$('goalF').value=goals.f;$('goalFiber').value=goals.fiber;$('goalWater').value=goals.water;$('measureDate').value=today();renderToday();renderDraft();renderRecipeBank();renderFoodBank();renderWater()}
+init();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
